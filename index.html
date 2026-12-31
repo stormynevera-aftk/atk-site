@@ -241,16 +241,34 @@ html.obs .omot{padding:20px}
 <h2>Link za OBS</h2>
 <input id="link" readonly aria-label="Link za OBS">
 <p><button class="btn" id="kopiraj">Kopiraj link</button></p>
-<ol><li>U OBS-u: Sources → + → Browser.</li><li>Zalepi link, Width 560, Height 200.</li><li>Klikni OK i prevuci overlay u ugao streama.</li></ol>
+<ol><li>U OBS-u: Sources → + → Browser.</li><li>Zalepi link, Width 700, Height 300.</li><li>Klikni OK i prevuci overlay u ugao streama.</li></ol>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 (()=>{
 const q=new URLSearchParams(location.search), $=id=>document.getElementById(id);
 const cist=t=>(t||"").toUpperCase().replace(/[^A-Z0-9ČĆŠŽĐ]/g,"").slice(0,20);
-const O={izgled:["Izgled",["kartica","traka","mali","hud","neon","tekst"]],red:["Red ispod koda",["Više FPS-a","Glađe igre","PC optimizacija","Bez"]],strana:["Strana ekrana",["Levo","Desno"]],kad:["Kad se prikazuje",["Stalno","Svake minute"]]};
+const O={izgled:["Izgled",["kartica","traka","mali","hud","neon","tekst","Biraj ATK","Reči u pokretu","3 razloga","Zašto ATK?","Neon potpis","Pre i posle","FREE žig","Iz četa","Skeniraj","Naše igre","Boost traka","premium"]],red:["Red ispod koda",["Više FPS-a","Glađe igre","PC optimizacija","Bez"]],strana:["Strana ekrana",["Levo","Desno"]],kad:["Kad se prikazuje",["Stalno","Svake minute"]]};
 const s={code:cist(q.get("code")),vel:Math.min(160,Math.max(60,+q.get("vel")||100))};
 for(const k in O)s[k]=O[k][1].includes(q.get(k))?q.get(k):O[k][1][0];
-const crtaj=()=>'<div class="ov '+s.izgled+'" style="zoom:'+s.vel/100*(s.izgled=="mali"?.75:1)+'"><span class="z">⚡</span><span><span class="m">ATK EKIPA • KOD</span><span class="k">'+(s.code||"TVOJKOD")+'</span>'+(s.red=="Bez"?"":s.red+" · ")+'ATK Optimizacija</span></div>';
+const zlatni=()=>'<div class="ov premium" style="zoom:'+s.vel/100+'"><span class="z">⚡<i>★</i></span><span><span class="m">PREMIUM</span><span class="k">ATK partner</span><b>'+(s.code||"TVOJKOD")+'</b> <em>streamer kod'+(s.red=="Bez"?"":" • "+s.red)+'</em></span></div>';
+const rek=()=>{
+const k=s.code?'<small>streamer kod: <b>'+s.code+'</b></small>':'', sm=l=>'<span class="sm">'+l.map((x,i)=>'<span style="animation-delay:'+i*2+'s">'+x+'</span>').join('')+'</span>';
+const m={
+"Biraj ATK":'<b class="v">BIRAJ ATK</b>tvoj PC za igru',
+"Reči u pokretu":'<b class="v">ATK za</b>'+sm(["više FPS-a","glađu igru","čistiji PC"]),
+"3 razloga":'<b class="v">Zašto da probaš</b>✓ besplatno za start<br>✓ izmene možeš da vratiš<br>✓ podrška na Discordu',
+"Zašto ATK?":'<b class="v">Zašto ATK?</b>'+sm(["Secka ti igra?","Sredi podešavanja","Vrati ako ti ne leži"]),
+"Neon potpis":'<b class="v neo">ATK OPTIMIZACIJA</b>',
+"Pre i posle":'<b class="v"><s>seckanje</s> → glatko</b>sa ATK podešavanjima',
+"FREE žig":'<b class="zig">FREE</b><br>ATK za skidanje',
+"Iz četa":'💬 <b>gledalac:</b> koji program koristiš?<br>⚡ <b>ATK:</b> ATK Optimizacija, link je na Discordu',
+"Skeniraj":'<span class="qr"></span>Skeniraj za naš Discord',
+"Naše igre":'<b class="v">Spreman za meč?</b>CS2 • FiveM • Fortnite • GTA V',
+"Boost traka":'<b class="v">ATK se učitava...</b><i class="puni"></i>'};
+return '<div class="ov rek" style="zoom:'+s.vel/100+'">'+m[s.izgled]+(s.izgled=="Skeniraj"?'':'<small>discord.gg/n9gUBNTWu</small>')+k+'</div>';};
+new MutationObserver(()=>document.querySelectorAll(".qr:empty").forEach(e=>window.QRCode&&new QRCode(e,{text:"https://discord.gg/n9gUBNTWu",width:90,height:90}))).observe(document.documentElement,{childList:true,subtree:true});
+const crtaj=()=>O.izgled[1].indexOf(s.izgled)>5&&s.izgled!="premium"?rek():s.izgled=="premium"?zlatni():'<div class="ov '+s.izgled+'" style="zoom:'+s.vel/100*(s.izgled=="mali"?.75:1)+'"><span class="z">⚡</span><span><span class="m">STREAMER KOD</span><span class="k">'+(s.code||"TVOJKOD")+'</span>'+(s.red=="Bez"?"":s.red+" · ")+'ATK Optimizacija</span></div>';
 if(q.has("overlay")){
   document.documentElement.className="obs";
   document.body.innerHTML='<div class="omot'+(s.kad=="Svake minute"?" minut":"")+'" style="text-align:'+(s.strana=="Desno"?"right":"left")+'">'+crtaj()+'</div>';
@@ -267,6 +285,7 @@ for(const k in O){
   O[k][1].forEach(v=>{const b=document.createElement("button");b.textContent=v;if(s[k]==v)b.dataset.on=1;
     b.onclick=()=>{s[k]=v;d.querySelectorAll("button").forEach(x=>delete x.dataset.on);b.dataset.on=1;osvezi()};
     d.lastChild.append(b)});
+  if(k=="izgled")d.querySelectorAll("button").forEach(b=>{const n=b.textContent=="Biraj ATK"?"Reklama za ATK":b.textContent=="premium"?"Premium":"";if(n)b.insertAdjacentHTML("beforebegin",'<b style="width:100%">'+n+'</b>')});
   $("opcije").append(d);
 }
 $("kod").oninput=e=>{s.code=e.target.value=cist(e.target.value);osvezi()};
@@ -284,6 +303,38 @@ body h2{border-bottom:0;border-left:8px solid var(--red);padding:0 0 0 .7rem}
 body .meniji article,body .kazu div{border-radius:0;border-width:0 0 0 3px}
 body .meniji article:hover{border-color:#ff4d61}
 .ov.kartica{border-width:0 0 4px;border-radius:0;transform:skewX(-6deg)}
+</style>
+<style>
+.ov{position:relative;overflow:hidden;border:1px solid #ff6b7a88;border-radius:18px;padding:.9rem 1.5rem .9rem .9rem;background:linear-gradient(135deg,#2a0d13,#0b0708 60%,#1d0a0e);box-shadow:inset 0 1px 0 #ffffff26,0 10px 30px -10px #e11d3699;text-align:left}
+.ov .z{width:58px;height:58px;border-radius:15px;background:linear-gradient(145deg,#ff5468,#a80f26);box-shadow:inset 0 1px 0 #fff6,0 0 20px -4px #ff4d61}
+.ov.kartica{border-width:1px;border-radius:18px;transform:none}
+.ov::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#fff3 50%,transparent 60%);transform:translateX(-100%);animation:blik 4s ease-in-out infinite;pointer-events:none}
+.ov.tekst::after,.ov.neon::after{display:none}
+.ov.tekst,.ov.neon{background:none;box-shadow:none;border:0}
+.ov.premium{border:2px solid transparent;background:linear-gradient(135deg,#1c1208,#0b0708 65%,#1f0d0a) padding-box,linear-gradient(110deg,#8a6420,#ffe7a3,#c8912f,#fff4cf,#8a6420) border-box;background-size:100% 100%,250% 100%;box-shadow:0 0 30px -8px #ffc84a99,inset 0 1px 0 #ffffff1f;animation:rub 4s linear infinite}
+.ov.premium .z{position:relative;background:linear-gradient(145deg,#ffe7a3,#c8912f 55%,#e8334a);color:#1c1208}
+.ov.premium i{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ffe7a3;font:normal 12px/20px sans-serif;text-align:center}
+.ov.premium .m{color:#ffe7a3;letter-spacing:.35em}
+.ov.premium .k{background:linear-gradient(100deg,#d9a441 30%,#fff6d8 50%,#d9a441 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rub 3s linear infinite}
+.ov.premium em{font-style:normal;font-weight:500;color:#cbb9a0}
+@keyframes blik{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+@keyframes rub{from{background-position:0 0,100% 0}to{background-position:0 0,-150% 0}}
+.ov.premium .k{animation-name:zlato}
+@keyframes zlato{from{background-position:100% 0}to{background-position:-150% 0}}
+#demo,#gen .kut{background:radial-gradient(80% 120% at 50% 50%,#2a1014,#08060a);border-color:#ff6b7a44;border-radius:18px;padding:2.2rem 1.2rem;text-align:center;box-shadow:inset 0 0 40px #000a}
+</style>
+<style>
+.ov.rek{display:inline-block;text-align:center;padding:1rem 1.6rem;font-weight:500}
+.ov.rek .v{display:block;font:900 20px/1.5 Unbounded,sans-serif}
+.ov.rek small{display:block;color:#ff6b7a;margin-top:.3rem}
+.ov .neo{text-shadow:0 0 6px #fff,0 0 18px #ff2440,0 0 36px #ff2440}
+.ov .zig{display:inline-block;border:4px double #ff4d61;padding:.1rem .8rem;transform:rotate(-8deg);font:900 30px Unbounded,sans-serif;color:#ff4d61}
+.ov .sm{display:grid}.ov .sm span{grid-area:1/1;opacity:0;animation:smena 6s infinite}
+@keyframes smena{0%{opacity:0;transform:translateY(8px)}5%,28%{opacity:1;transform:none}34%,100%{opacity:0}}
+.ov .qr{display:table;margin:0 auto .4rem;background:#fff;padding:6px}
+.ov .puni{display:block;height:8px;margin:.4rem 0;background:#3a1a20;position:relative}
+.ov .puni::after{content:"";position:absolute;inset:0;background:#ff4d61;transform-origin:left;animation:puni 3s ease-in-out infinite}
+@keyframes puni{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 </style>
 </body>
 </html>
